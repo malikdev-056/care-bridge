@@ -11,7 +11,7 @@ import { CodeField, MfaScreen, useAppInfo, useCooldown } from "@/components/auth
 import { getAppParams } from "@/lib/app-params";
 import { loginWithMfa } from "@/lib/authMfa";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { isLocalAuthMode } from "@/lib/app-params";
+import { isDemoAuthMode } from "@/lib/app-params";
 import { loginLocalAccount } from "@/lib/localAuth";
 
 // The server holds each new code to an address for a minute, doubling per send, up to the code's 10 minutes.
@@ -71,6 +71,7 @@ export function LoginPage() {
   // Kept once the code is spent, so a failed access request retries only the request.
   const [confirmationToken, setConfirmationToken] = useState(null);
   const appInfo = useAppInfo();
+  const isDemoAuth = Boolean(appInfo?.local_auth);
   const authConfig = appInfo?.auth_config;
   // Offered when the app has email-code sign-in on, or when its settings failed to load: the server
   // refuses a method the app turned off, and a page with no way to ask for a code would strand its users.
@@ -83,7 +84,7 @@ export function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      if (isLocalAuthMode()) {
+      if (isDemoAuthMode()) {
         await loginLocalAccount(email, password);
         window.location.href = returnTo;
         return;
@@ -265,9 +266,14 @@ export function LoginPage() {
 
   return (
     <AuthLayout icon={LogIn} title="Welcome back" subtitle="Log in to your account">
-      <GoogleButton returnTo={returnTo} onError={setError} />
-      <OrDivider />
+      {!isDemoAuth && (
+        <>
+          <GoogleButton returnTo={returnTo} onError={setError} />
+          <OrDivider />
+        </>
+      )}
       <AuthError>{error}</AuthError>
+      {isDemoAuth && <p className="mb-4 text-sm text-muted-foreground">Demo accounts are stored only in this browser.</p>}
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="login-email">Email</Label>
@@ -279,9 +285,11 @@ export function LoginPage() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="login-password">Password</Label>
-            <AuthLink to="/forgot-password" returnTo={returnTo} className="text-xs text-primary hover:underline">
-              Forgot password?
-            </AuthLink>
+            {!isDemoAuth && (
+              <AuthLink to="/forgot-password" returnTo={returnTo} className="text-xs text-primary hover:underline">
+                Forgot password?
+              </AuthLink>
+            )}
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { loadSignInOptions } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { isLocalAuthMode } from "@/lib/app-params";
+import { isDemoAuthMode } from "@/lib/app-params";
 
 // Building blocks shared by MfaFlow, MfaMethodSetup and MfaManage.
 
@@ -20,8 +20,9 @@ let appInfo;
 export function useAppInfo() {
   const [info, setInfo] = useState(null);
   useEffect(() => {
-    if (isLocalAuthMode()) {
+    if (isDemoAuthMode()) {
       setInfo({
+        local_auth: true,
         auth_config: {
           enable_email_code_login: false,
           enable_username_password: true,

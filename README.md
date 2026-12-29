@@ -37,7 +37,7 @@ There is no `index.html`: the HTML document is rendered on the server from `src/
 
 Import the repository into Vercel and use `npm ci` for installation and `npm run build` for the build command. Vercel sets `VERCEL=1`, which switches the build to Nitro's Vercel provider; do not set a separate output directory. Local development and Base44 builds continue to use the Cloudflare Worker configuration.
 
-Vercel does not provide Base44's platform request headers. To use Base44 authentication there, configure the required Base44 app settings for the deployment. The browser-local demo authentication fallback is intentionally limited to localhost and is not enabled for public deployments.
+When a valid Base44 app ID and app base URL are configured, Vercel uses Base44 authentication. Otherwise, Vercel builds enable the browser-local demo auth flow automatically so sign up and sign in work without making invalid Base44 API calls. Demo accounts are stored in that browser's `localStorage`; they are not secure or shared across devices, and this mode must not be used for real user or patient accounts. For real accounts, set `VITE_BASE44_APP_ID` and `VITE_BASE44_APP_BASE_URL` in Vercel to the values for your linked Base44 app. Server handlers that call `context.getBase44()` still require Base44 platform request headers and need a separate backend integration.
 
 ## How the pieces fit
 

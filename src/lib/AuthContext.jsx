@@ -2,7 +2,7 @@ import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { currentUrl } from "@/lib/authReturnTo";
-import { isLocalAuthMode } from "@/lib/app-params";
+import { isDemoAuthMode } from "@/lib/app-params";
 import { getLocalAuthUser, logoutLocalAccount } from "@/lib/localAuth";
 
 /**
@@ -16,7 +16,7 @@ import { getLocalAuthUser, logoutLocalAccount } from "@/lib/localAuth";
 export const authQuery = queryOptions({
   queryKey: ["auth", "me"],
   queryFn: async () => {
-    if (isLocalAuthMode()) {
+    if (isDemoAuthMode()) {
       return { user: getLocalAuthUser(), error: null };
     }
     // No token means no session; /me could only answer 401.
@@ -55,7 +55,7 @@ export function AuthProvider({ children }) {
       refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
       logout: () => {
         queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
-        if (isLocalAuthMode()) {
+        if (isDemoAuthMode()) {
           logoutLocalAccount();
           window.location.assign("/");
           return;

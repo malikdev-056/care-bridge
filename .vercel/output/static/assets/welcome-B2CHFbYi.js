@@ -1,1 +1,0 @@
-import{c as e}from"./index-CwatfL-E.js";var t=e;export{t as errorComponent};

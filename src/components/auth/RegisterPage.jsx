@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { getAppParams } from "@/lib/app-params";
 import { passwordErrorMessage, passwordRules, UNMET_POLICY_MESSAGE } from "@/lib/passwordPolicy";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { isLocalAuthMode } from "@/lib/app-params";
+import { isDemoAuthMode } from "@/lib/app-params";
 import { registerLocalAccount } from "@/lib/localAuth";
 
 // On a private app a new address becomes an access request: the proven code confirms it for the owner.
@@ -53,7 +53,9 @@ export function RegisterPage() {
   // Kept once the code is spent, so a failed submit retries only the submit.
   const [confirmationToken, setConfirmationToken] = useState(null);
   const [breached, setBreached] = useState(false);
-  const rules = passwordRules(useAppInfo()?.password_policy, password);
+  const appInfo = useAppInfo();
+  const isDemoAuth = Boolean(appInfo?.local_auth);
+  const rules = passwordRules(appInfo?.password_policy, password);
 
   async function register(e) {
     e.preventDefault();
@@ -68,7 +70,7 @@ export function RegisterPage() {
     }
     setBusy(true);
     try {
-      if (isLocalAuthMode()) {
+      if (isDemoAuthMode()) {
         await registerLocalAccount(email, password);
         window.location.href = returnTo === "/" ? "/welcome" : returnTo;
         return;
@@ -207,9 +209,14 @@ export function RegisterPage() {
 
   return (
     <AuthLayout icon={UserPlus} title="Create your account" subtitle="Sign up to get started">
-      <GoogleButton returnTo={returnTo} onError={setError} />
-      <OrDivider />
+      {!isDemoAuth && (
+        <>
+          <GoogleButton returnTo={returnTo} onError={setError} />
+          <OrDivider />
+        </>
+      )}
       <AuthError>{error}</AuthError>
+      {isDemoAuth && <p className="mb-4 text-sm text-muted-foreground">Demo accounts are stored only in this browser. No email is sent.</p>}
       <form onSubmit={register} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="register-email">Email</Label>

@@ -28,7 +28,12 @@ const BROWSER_PREBUNDLE = [
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const isVercel = process.env.VERCEL === "1";
+  const hasBase44Config =
+    /^[a-f0-9]{24}$/i.test(env.VITE_BASE44_APP_ID) && Boolean(env.VITE_BASE44_APP_BASE_URL?.trim());
   return {
+    define: {
+      "import.meta.env.VITE_VERCEL_DEMO_AUTH": JSON.stringify(isVercel && !hasBase44Config),
+    },
     resolve: {
       dedupe: ["react", "react-dom"],
       ...(isVercel
