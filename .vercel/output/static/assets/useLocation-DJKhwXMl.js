@@ -1,0 +1,1 @@
+import{i as e,r as t}from"./useMatch-B1LOCfiX.js";import{t as n}from"./useRouter-CLKkBN6v.js";function r(r){let i=n();return e(i.stores.location,t(r,i))}export{r as t};
