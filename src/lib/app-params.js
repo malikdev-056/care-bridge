@@ -44,5 +44,6 @@ export function isDemoAuthMode() {
   const hostname = window.location.hostname;
   const isLocalhost = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
   const hasBase44AppId = /^[a-f0-9]{24}$/i.test(import.meta.env.VITE_BASE44_APP_ID);
-  return !hasBase44AppId && (isLocalhost || import.meta.env.VITE_VERCEL_DEMO_AUTH === "true");
+  const hasBase44Config = hasBase44AppId && Boolean(import.meta.env.VITE_BASE44_APP_BASE_URL?.trim());
+  return (!hasBase44AppId && isLocalhost) || (import.meta.env.VITE_VERCEL_DEMO_AUTH === "true" && !hasBase44Config);
 }
