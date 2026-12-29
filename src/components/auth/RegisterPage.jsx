@@ -209,7 +209,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout icon={UserPlus} title="Create your account" subtitle="Sign up to get started">
-      {!isDemoAuth && (
+      {appInfo && !isDemoAuth && (
         <>
           <GoogleButton returnTo={returnTo} onError={setError} />
           <OrDivider />
