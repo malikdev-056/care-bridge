@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import base44 from "@base44/vite-plugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
 
 // Every runtime dependency is bundled at startup, for the browser and the SSR worker: one first imported
@@ -25,8 +27,18 @@ const BROWSER_PREBUNDLE = [
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
+  const isVercel = process.env.VERCEL === "1";
   return {
-    resolve: { dedupe: ["react", "react-dom"] },
+    resolve: {
+      dedupe: ["react", "react-dom"],
+      ...(isVercel
+        ? {
+            alias: {
+              "cloudflare:workers": fileURLToPath(new URL("./src/lib/vercel-cloudflare-workers.js", import.meta.url)),
+            },
+          }
+        : {}),
+    },
     optimizeDeps: { include: [...PREBUNDLE, ...BROWSER_PREBUNDLE] },
     environments: {
       ssr: {
@@ -44,8 +56,9 @@ export default defineConfig(({ mode }) => {
         visualEditAgent: true,
       }),
       // No inspector: a restarted dev server would race the old one for port 9229 and crash.
-      cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
+      ...(!isVercel ? [cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false })] : []),
       tanstackStart({ srcDirectory: "src" }),
+      ...(isVercel ? [nitro()] : []),
       react(),
     ],
   };

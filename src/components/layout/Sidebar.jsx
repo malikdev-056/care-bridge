@@ -65,8 +65,10 @@ export default function Sidebar({ open, onClose }) {
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 start-0 z-50 flex w-[272px] flex-col border-e border-border bg-card transition-transform duration-300 lg:static lg:z-auto lg:!translate-x-0",
-        open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full"
+        "fixed inset-y-0 start-0 z-50 flex w-[272px] flex-col overflow-hidden border-e border-border bg-card transition-transform duration-300 lg:static lg:z-auto lg:!translate-x-0",
+        open
+          ? "translate-x-0 pointer-events-auto"
+          : "-translate-x-full rtl:translate-x-full pointer-events-none lg:pointer-events-auto"
       )}
     >
       <div className="flex items-center justify-between gap-2 px-5 pb-4 pt-5">

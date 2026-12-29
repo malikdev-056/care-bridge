@@ -33,6 +33,12 @@ base44 deploy         # or publish from the Base44 builder
 
 There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
 
+### Deploy to Vercel
+
+Import the repository into Vercel and use `npm ci` for installation and `npm run build` for the build command. Vercel sets `VERCEL=1`, which switches the build to Nitro's Vercel provider; do not set a separate output directory. Local development and Base44 builds continue to use the Cloudflare Worker configuration.
+
+Vercel does not provide Base44's platform request headers. To use Base44 authentication there, configure the required Base44 app settings for the deployment. The browser-local demo authentication fallback is intentionally limited to localhost and is not enabled for public deployments.
+
 ## How the pieces fit
 
 - **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
